@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Alert, Anchor, Button, Group, Loader, Paper, Stack, Text, Title } from '@mantine/core';
-import { Link, useParams } from 'react-router-dom';
+import { Link, useNavigate, useParams } from 'react-router-dom';
+import { ConfirmDialog } from '@/shared/components';
 import { useVolverAlListado } from '@/shared/hooks/useListadoOrigen';
 import { notifySuccess } from '@/shared/utils/notify';
 import { categoriasApi } from '../api';
@@ -26,10 +27,13 @@ export function CategoriaDetailPage() {
 }
 
 function Detalle({ id }: { id: number }) {
+  const navigate = useNavigate();
+  const volverA = useVolverAlListado('/admin/categorias');
   const [categoria, setCategoria] = useState<Categoria | null>(null);
   const [error, setError] = useState('');
   const [intento, setIntento] = useState(0);
   const [editando, setEditando] = useState(false);
+  const [confirmarBaja, setConfirmarBaja] = useState(false);
 
   useEffect(() => {
     const controller = new AbortController();
@@ -86,9 +90,23 @@ function Detalle({ id }: { id: number }) {
           </Paper>
           <Group>
             <Button onClick={() => setEditando(true)}>Editar categoría</Button>
+            <Button color="red" variant="light" onClick={() => setConfirmarBaja(true)}>
+              Eliminar categoría
+            </Button>
           </Group>
         </>
       )}
+      <ConfirmDialog
+        opened={confirmarBaja}
+        title="Eliminar categoría"
+        message={`¿Eliminar la categoría «${categoria.nombre}»?`}
+        onCancel={() => setConfirmarBaja(false)}
+        onConfirm={async () => {
+          const res = await categoriasApi.remove(id);
+          notifySuccess(res.msg);
+          navigate(volverA, { replace: true });
+        }}
+      />
     </Stack>
   );
 }
