@@ -1,10 +1,10 @@
 import type { RouteObject } from 'react-router-dom';
-import { PlaceholderPage } from '@/app/PlaceholderPage';
+import { AlertaDetailPage } from './pages/DetailPage';
+import { AlertasListPage } from './pages/ListPage';
+import { NuevaAlertaPage } from './pages/NewPage';
 
-/**
- * Rutas de la feature alertas (Alejo).
- * Reemplazá los PlaceholderPage por tus páginas. No hace falta tocar el router ni el menú.
- */
 export const alertasRoutes: RouteObject[] = [
-  { path: 'alertas', element: <PlaceholderPage title="Alertas" owner="Alejo" /> },
+  { path: 'alertas', element: <AlertasListPage /> },
+  { path: 'alertas/nueva', element: <NuevaAlertaPage /> },
+  { path: 'alertas/:id', element: <AlertaDetailPage /> },
 ];

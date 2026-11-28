@@ -7,13 +7,16 @@ export desde `@/shared/utils/export`.
 ## Hooks
 
 ```ts
-useListParams<F>(defaults?) → { params, setPage, setLimit, setSort, toggleSort, setSearch, setFilter, reset }
+useListParams<F>(defaults?) → { params, setPage, setLimit, setSort, toggleSort, setSearch, setFilter, setFilters, reset }
 useApiList(fn, params) → { data, meta, loading, error, reload }
 ```
 
 - `useListParams` guarda `page`, `limit`, `sortBy`, `order`, `q` y los filtros en la URL. Defaults:
   `page=1`, `limit=10`, `sortBy=id`, `order=desc`. `limit` acepta 10, 20 o 50. Buscar, filtrar,
   ordenar o cambiar `limit` vuelve a la página 1.
+- Para cambiar varios filtros juntos (por ejemplo un rango `desde`/`hasta`) usá
+  `setFilters({ desde, hasta })`: dos `setFilter` seguidos se pisan, porque `setSearchParams` no
+  encola las actualizaciones.
 - `useApiList` pide de nuevo cuando cambian los params y descarta respuestas viejas. `fn` recibe
   `(params, signal)`. Mientras recarga mantiene la data anterior. No notifica errores: mostralos con
   `ErrorMessage` (ver ejemplo) o con `notifyError` desde un `useEffect`.
