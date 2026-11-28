@@ -4,6 +4,7 @@ import { Link, useNavigate, useParams } from 'react-router-dom';
 import { useAuth } from '@/features/auth/useAuth';
 import { ConfirmDialog } from '@/shared/components';
 import { useVolverAlListado } from '@/shared/hooks/useListadoOrigen';
+import { formatMoney } from '@/shared/utils/format';
 import { notifySuccess } from '@/shared/utils/notify';
 import { gruposApi } from '../api';
 import { GrupoForm } from '../components/GrupoForm';
@@ -106,13 +107,7 @@ function Detalle({ id }: { id: number }) {
             Gasto mensual
           </Title>
           {(['ARS', 'USD'] as const).map((moneda) => (
-            <Text key={moneda}>
-              {moneda}{' '}
-              {resumen.subtotalMensual[moneda].toLocaleString('es-AR', {
-                minimumFractionDigits: 2,
-                maximumFractionDigits: 2,
-              })}
-            </Text>
+            <Text key={moneda}>{formatMoney(resumen.subtotalMensual[moneda], moneda)}</Text>
           ))}
           <Text>Suscripciones activas: {resumen.suscripcionesActivas}</Text>
         </Stack>
