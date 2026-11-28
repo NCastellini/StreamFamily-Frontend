@@ -1,32 +1,31 @@
 import { Alert, Button, Center, Loader } from '@mantine/core';
+import { notifications } from '@mantine/notifications';
 import { useCallback, useEffect, useState, type ReactNode } from 'react';
 import { configureAuth } from '@/shared/api/httpClient';
 import type { AuthUser } from '@/shared/types/api.types';
 import { authApi, type LoginInput } from './api';
+import { borrarToken, cambioElToken, guardarToken, leerToken } from './tokenStorage';
 import { AuthContext } from './useAuth';
 
-const tokenKey = 'streamfamily.auth.token';
-const readToken = () => localStorage.getItem(tokenKey);
-
 export function AuthProvider({ children }: { children: ReactNode }) {
-  const [token, setToken] = useState(readToken);
+  const [token, setToken] = useState(leerToken);
   const [user, setUser] = useState<AuthUser | null>(null);
   const [error, setError] = useState('');
   const [attempt, setAttempt] = useState(0);
 
   const logout = useCallback(() => {
-    localStorage.removeItem(tokenKey);
+    borrarToken();
     setToken(null);
     setUser(null);
     setError('');
   }, []);
 
   useEffect(() => {
-    configureAuth({ getToken: readToken, onUnauthorized: logout });
+    configureAuth({ getToken: leerToken, onUnauthorized: logout });
     function sync(event: StorageEvent) {
-      if (event.storageArea === localStorage && (event.key === tokenKey || event.key === null)) {
+      if (cambioElToken(event)) {
         setUser(null);
-        setToken(readToken());
+        setToken(leerToken());
         setError('');
         setAttempt((previous) => previous + 1);
       }
@@ -40,10 +39,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     const controller = new AbortController();
     authApi.me(controller.signal).then(
       ({ data }) => {
-        if (!controller.signal.aborted && readToken() === token) setUser(data);
+        if (!controller.signal.aborted && leerToken() === token) setUser(data);
       },
       (cause: unknown) => {
-        if (!controller.signal.aborted && readToken() === token)
+        if (!controller.signal.aborted && leerToken() === token)
           setError(cause instanceof Error ? cause.message : 'No se pudo validar la sesión');
       },
     );
@@ -57,7 +56,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     const { exp } = JSON.parse(atob(payload)) as { exp: number };
     const timeout = window.setTimeout(
       () => {
-        if (readToken() === token) logout();
+        if (leerToken() === token) logout();
       },
       Math.max(0, exp * 1000 - Date.now()),
     );
@@ -66,7 +65,13 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   async function login(input: LoginInput) {
     const { data } = await authApi.login(input);
-    localStorage.setItem(tokenKey, data.token);
+    if (!guardarToken(data.token))
+      notifications.show({
+        color: 'yellow',
+        title: 'Sesión solo en esta pestaña',
+        message:
+          'Tu navegador no permite guardar la sesión: si recargás o cerrás la pestaña, vas a tener que volver a iniciar sesión.',
+      });
     setToken(data.token);
     setUser(data.user);
     setError('');
