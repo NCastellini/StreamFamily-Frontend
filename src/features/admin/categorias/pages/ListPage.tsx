@@ -1,13 +1,17 @@
 import { useEffect } from 'react';
-import { Alert, Button, Stack, Title } from '@mantine/core';
+import { Alert, Button, Group, Stack, Title } from '@mantine/core';
+import { Link, useNavigate } from 'react-router-dom';
 import { DataTable, ListToolbar, PageSizeSelect, Pagination, SearchBar } from '@/shared/components';
 import { useApiList } from '@/shared/hooks/useApiList';
+import { useOrigenListado } from '@/shared/hooks/useListadoOrigen';
 import { useListParams } from '@/shared/hooks/useListParams';
 import { notifyError } from '@/shared/utils/notify';
 import { categoriasApi } from '../api';
 import { categoriaColumns } from '../columns';
 
 export function CategoriasListPage() {
+  const navigate = useNavigate();
+  const origen = useOrigenListado();
   const { params, setPage, setLimit, setSearch, toggleSort } = useListParams();
   const { data, meta, loading, error, reload } = useApiList(categoriasApi.list, params);
 
@@ -23,7 +27,12 @@ export function CategoriasListPage() {
 
   return (
     <Stack>
-      <Title order={1}>Categorías</Title>
+      <Group justify="space-between">
+        <Title order={1}>Categorías</Title>
+        <Button component={Link} to="/admin/categorias/nueva" state={origen}>
+          Crear categoría
+        </Button>
+      </Group>
       <ListToolbar
         search={
           <SearchBar
@@ -48,6 +57,9 @@ export function CategoriasListPage() {
           sortBy={params.sortBy}
           order={params.order}
           onSort={toggleSort}
+          onRowClick={(categoria) =>
+            navigate(`/admin/categorias/${categoria.id}`, { state: origen })
+          }
           emptyMessage={
             params.q
               ? 'No se encontraron categorías para esa búsqueda'
