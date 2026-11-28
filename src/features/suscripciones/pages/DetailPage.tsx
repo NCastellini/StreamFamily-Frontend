@@ -17,10 +17,11 @@ import { Link, useNavigate, useParams } from 'react-router-dom';
 import { useAuth } from '@/features/auth/useAuth';
 import { ConfirmDialog } from '@/shared/components';
 import { useVolverAlListado } from '@/shared/hooks/useListadoOrigen';
+import { formatDate, formatMoney } from '@/shared/utils/format';
 import { notifyError, notifySuccess } from '@/shared/utils/notify';
 import { suscripcionesApi } from '../api';
 import { SuscripcionForm } from '../components/SuscripcionForm';
-import { colorEstado, formatCosto, formatFecha, labelEstado, labelFrecuencia } from '../format';
+import { colorEstado, labelEstado, labelFrecuencia } from '../format';
 import { ESTADOS } from '../types';
 import type { EstadoSuscripcion, Suscripcion } from '../types';
 import { useOpciones } from '../useOpciones';
@@ -142,9 +143,9 @@ function Detalle({ id }: { id: number }) {
         <>
           <Paper withBorder p="md">
             <SimpleGrid cols={{ base: 1, sm: 3 }}>
-              <Dato label="Costo">{formatCosto(suscripcion.costo, suscripcion.moneda)}</Dato>
+              <Dato label="Costo">{formatMoney(suscripcion.costo, suscripcion.moneda)}</Dato>
               <Dato label="Frecuencia">{labelFrecuencia(suscripcion.frecuencia)}</Dato>
-              <Dato label="Fecha de cobro">{formatFecha(suscripcion.fechaCobro)}</Dato>
+              <Dato label="Fecha de cobro">{formatDate(suscripcion.fechaCobro)}</Dato>
               <Dato label="Medio de pago">{nombre(mediosPago, suscripcion.medioPagoId)}</Dato>
               <Dato label="Categoría">{nombre(categorias, suscripcion.categoriaId)}</Dato>
               <Dato label="Grupo familiar">{nombre(grupos, suscripcion.grupoId)}</Dato>

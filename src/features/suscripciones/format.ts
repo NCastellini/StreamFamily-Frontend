@@ -1,17 +1,5 @@
-import dayjs from 'dayjs';
 import { ESTADOS, FRECUENCIAS, TIPOS_MEDIO_PAGO } from './types';
-import type { EstadoSuscripcion, Frecuencia, Moneda, TipoMedioPago } from './types';
-
-export function formatCosto(costo: number, moneda: Moneda): string {
-  return `${moneda} ${costo.toLocaleString('es-AR', {
-    minimumFractionDigits: 2,
-    maximumFractionDigits: 2,
-  })}`;
-}
-
-export function formatFecha(fecha: string): string {
-  return dayjs(fecha).format('DD/MM/YYYY');
-}
+import type { EstadoSuscripcion, Frecuencia, TipoMedioPago } from './types';
 
 export const labelFrecuencia = (f: Frecuencia) =>
   FRECUENCIAS.find((x) => x.value === f)?.label ?? f;

@@ -1,6 +1,7 @@
 import { Badge, Text } from '@mantine/core';
 import type { Column } from '@/shared/components';
-import { colorEstado, formatCosto, formatFecha, labelEstado, labelFrecuencia } from './format';
+import { formatDate, formatMoney } from '@/shared/utils/format';
+import { colorEstado, labelEstado, labelFrecuencia } from './format';
 import type { Categoria, Suscripcion } from './types';
 
 export function suscripcionColumns(categorias: Categoria[]): Column<Suscripcion>[] {
@@ -14,10 +15,10 @@ export function suscripcionColumns(categorias: Categoria[]): Column<Suscripcion>
       header: 'Costo',
       sortable: true,
       align: 'right',
-      value: (s) => formatCosto(s.costo, s.moneda),
+      value: (s) => formatMoney(s.costo, s.moneda),
       render: (s) => (
         <Text span size="sm" style={{ whiteSpace: 'nowrap' }}>
-          {formatCosto(s.costo, s.moneda)}
+          {formatMoney(s.costo, s.moneda)}
         </Text>
       ),
     },
@@ -32,7 +33,7 @@ export function suscripcionColumns(categorias: Categoria[]): Column<Suscripcion>
       key: 'fechaCobro',
       header: 'Fecha de cobro',
       sortable: true,
-      value: (s) => formatFecha(s.fechaCobro),
+      value: (s) => formatDate(s.fechaCobro),
     },
     {
       key: 'estado',
