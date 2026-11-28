@@ -1,10 +1,10 @@
 import type { RouteObject } from 'react-router-dom';
-import { PlaceholderPage } from '@/app/PlaceholderPage';
+import { PagoDetailPage } from './pages/DetailPage';
+import { PagosListPage } from './pages/ListPage';
+import { NuevoPagoPage } from './pages/NewPage';
 
-/**
- * Rutas de la feature pagos (Julián).
- * Reemplazá los PlaceholderPage por tus páginas. No hace falta tocar el router ni el menú.
- */
 export const pagosRoutes: RouteObject[] = [
-  { path: 'pagos', element: <PlaceholderPage title="Historial de pagos" owner="Julián" /> },
+  { path: 'pagos', element: <PagosListPage /> },
+  { path: 'pagos/nueva', element: <NuevoPagoPage /> },
+  { path: 'pagos/:id', element: <PagoDetailPage /> },
 ];
