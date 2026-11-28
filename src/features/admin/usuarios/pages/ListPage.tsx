@@ -1,6 +1,6 @@
 import { useEffect } from 'react';
 import { Alert, Button, Group, Select, Stack, Title } from '@mantine/core';
-import { Link } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import { DataTable, ListToolbar, PageSizeSelect, Pagination, SearchBar } from '@/shared/components';
 import { useApiList } from '@/shared/hooks/useApiList';
 import { useOrigenListado } from '@/shared/hooks/useListadoOrigen';
@@ -11,6 +11,7 @@ import { usuarioColumns } from '../columns';
 import type { EstadoUsuario, RolUsuario, UsuarioFilters } from '../types';
 
 export function UsuariosListPage() {
+  const navigate = useNavigate();
   const origen = useOrigenListado();
   const { params, setPage, setLimit, setSearch, toggleSort, setFilter } =
     useListParams<UsuarioFilters>();
@@ -87,6 +88,7 @@ export function UsuariosListPage() {
           sortBy={params.sortBy}
           order={params.order}
           onSort={toggleSort}
+          onRowClick={(usuario) => navigate(`/admin/usuarios/${usuario.id}`, { state: origen })}
           emptyMessage="No se encontraron usuarios"
         />
       )}
