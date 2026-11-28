@@ -54,6 +54,7 @@ export function useListParams<F extends Record<string, string | undefined> = Rec
   toggleSort: (sortBy: string) => void;
   setSearch: (q: string) => void;
   setFilter: (key: keyof F, value: string | undefined) => void;
+  setFilters: (cambios: Partial<Record<keyof F, string | undefined>>) => void;
   reset: () => void;
 } {
   const [searchParams, setSearchParams] = useSearchParams();
@@ -144,7 +145,24 @@ export function useListParams<F extends Record<string, string | undefined> = Rec
     [actualizarUrl],
   );
 
+  // Varios filtros en una sola actualización: dos setFilter seguidos se pisan.
+  const setFilters = useCallback(
+    (cambios: Partial<Record<keyof F, string | undefined>>) =>
+      actualizarUrl(cambios as Record<string, ValorUrl>, { replace: true }),
+    [actualizarUrl],
+  );
+
   const reset = useCallback(() => setSearchParams(new URLSearchParams()), [setSearchParams]);
 
-  return { params, setPage, setLimit, setSort, toggleSort, setSearch, setFilter, reset };
+  return {
+    params,
+    setPage,
+    setLimit,
+    setSort,
+    toggleSort,
+    setSearch,
+    setFilter,
+    setFilters,
+    reset,
+  };
 }
