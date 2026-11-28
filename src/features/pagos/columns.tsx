@@ -5,7 +5,7 @@ import { formatDate, formatMoney } from '@/shared/utils/format';
 import { colorEstadoPago, labelEstadoPago, nombreSuscripcion } from './format';
 import type { Pago } from './types';
 
-/** Columnas de la tabla y del export. Las etiquetas salen de las suscripciones y medios de pago. */
+// Columnas de la tabla y del export. Las etiquetas salen de las suscripciones y medios de pago.
 export function pagoColumns(suscripciones: Suscripcion[], mediosPago: MedioPago[]): Column<Pago>[] {
   const suscripcion = (id: number) => {
     const s = suscripciones.find((x) => x.id === id);

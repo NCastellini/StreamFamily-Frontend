@@ -14,7 +14,7 @@ const idDeSelect = (mensaje: string) =>
     .transform(Number)
     .pipe(z.number().int().positive(mensaje));
 
-/** Esquema del formulario de pagos. */
+// Esquema del formulario de pagos.
 export const pagoSchema = z.object({
   suscripcionId: idDeSelect('Elegí una suscripción'),
   monto: z

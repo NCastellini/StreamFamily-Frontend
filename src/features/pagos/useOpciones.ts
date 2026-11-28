@@ -9,7 +9,7 @@ type Opciones = {
   cargando: boolean;
 };
 
-/** Suscripciones y medios de pago del usuario para los selects y las etiquetas de pagos. */
+// Suscripciones y medios de pago del usuario para los selects y las etiquetas de pagos.
 export function useOpciones(): Opciones {
   const [opciones, setOpciones] = useState<Opciones>({
     suscripciones: [],

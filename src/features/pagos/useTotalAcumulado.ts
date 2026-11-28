@@ -6,7 +6,7 @@ import { pagosApi } from './api';
 import type { PagoFilters } from './types';
 
 export type TotalAcumulado = {
-  /** Suma por moneda (solo las monedas que aparecen en el filtro). */
+  // Suma por moneda (solo las monedas que aparecen en el filtro).
   totales: Partial<Record<Moneda, number>>;
   cantidad: number;
 };
@@ -24,6 +24,7 @@ const MSG_ERROR = 'No se pudo calcular el total acumulado';
  * página ni el orden). Se vuelve a calcular cuando cambia el filtro o `total` (cantidad de
  * resultados), por ejemplo después de una baja. Con `total` undefined espera a que cargue el listado.
  */
+
 export function useTotalAcumulado(
   params: ListParams<PagoFilters>,
   total: number | undefined,
