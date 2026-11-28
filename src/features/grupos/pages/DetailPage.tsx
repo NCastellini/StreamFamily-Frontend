@@ -1,13 +1,13 @@
 import { useEffect, useState } from 'react';
-import { Alert, Anchor, Button, Group, Loader, Paper, Stack, Text, Title } from '@mantine/core';
+import { Alert, Anchor, Button, Group, Loader, Stack, Text, Title } from '@mantine/core';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { useAuth } from '@/features/auth/useAuth';
 import { ConfirmDialog } from '@/shared/components';
 import { useVolverAlListado } from '@/shared/hooks/useListadoOrigen';
-import { formatMoney } from '@/shared/utils/format';
 import { notifySuccess } from '@/shared/utils/notify';
 import { gruposApi } from '../api';
 import { GrupoForm } from '../components/GrupoForm';
+import { GastoMensual } from '../components/GastoMensual';
 import { Miembros } from '../components/Miembros';
 import type { Grupo, ResumenGrupo } from '../types';
 
@@ -101,17 +101,7 @@ function Detalle({ id }: { id: number }) {
           )}
         </>
       )}
-      <Paper withBorder p="md">
-        <Stack gap="xs">
-          <Title order={2} size="h3">
-            Gasto mensual
-          </Title>
-          {(['ARS', 'USD'] as const).map((moneda) => (
-            <Text key={moneda}>{formatMoney(resumen.subtotalMensual[moneda], moneda)}</Text>
-          ))}
-          <Text>Suscripciones activas: {resumen.suscripcionesActivas}</Text>
-        </Stack>
-      </Paper>
+      <GastoMensual resumen={resumen} />
       {!editando && <Miembros grupo={grupo} userId={user.id} onChange={setGrupo} />}
       <ConfirmDialog
         opened={confirmarBaja}
