@@ -1,6 +1,7 @@
-import { useEffect, useState } from 'react';
-import { Alert, Anchor, Button, Loader, Paper, Stack, Text, Title } from '@mantine/core';
+import { useEffect, useRef, useState } from 'react';
+import { Alert, Anchor, Button, Group, Loader, Paper, Stack, Text, Title } from '@mantine/core';
 import { Link, useParams } from 'react-router-dom';
+import { ConfirmDialog } from '@/shared/components';
 import { useVolverAlListado } from '@/shared/hooks/useListadoOrigen';
 import { formatDate } from '@/shared/utils/format';
 import { notifySuccess } from '@/shared/utils/notify';
@@ -31,6 +32,8 @@ function Detalle({ id }: { id: number }) {
   const [error, setError] = useState('');
   const [intento, setIntento] = useState(0);
   const [editando, setEditando] = useState(false);
+  const [accion, setAccion] = useState<'bloquear' | 'desbloquear' | 'baja' | null>(null);
+  const accionPendiente = useRef<Promise<void> | null>(null);
 
   useEffect(() => {
     const controller = new AbortController();
@@ -90,9 +93,66 @@ function Detalle({ id }: { id: number }) {
               <Text>Fecha de alta: {formatDate(usuario.creadoEn)}</Text>
             </Stack>
           </Paper>
-          <Button onClick={() => setEditando(true)}>Editar usuario</Button>
+          <Group>
+            <Button onClick={() => setEditando(true)}>Editar usuario</Button>
+            {usuario.estado !== 'inactivo' && (
+              <>
+                <Button
+                  variant="light"
+                  color={usuario.estado === 'activo' ? 'orange' : 'blue'}
+                  onClick={() =>
+                    setAccion(usuario.estado === 'activo' ? 'bloquear' : 'desbloquear')
+                  }
+                >
+                  {usuario.estado === 'activo' ? 'Bloquear usuario' : 'Desbloquear usuario'}
+                </Button>
+                <Button color="red" variant="light" onClick={() => setAccion('baja')}>
+                  Dar de baja
+                </Button>
+              </>
+            )}
+          </Group>
         </>
       )}
+      <ConfirmDialog
+        opened={accion !== null}
+        title={
+          accion === 'baja'
+            ? 'Dar de baja usuario'
+            : accion === 'bloquear'
+              ? 'Bloquear usuario'
+              : 'Desbloquear usuario'
+        }
+        message={
+          accion === 'baja'
+            ? `¿Dar de baja a «${usuario.username}»? Quedará inactivo y no se podrá desbloquear desde aquí.`
+            : `¿${accion === 'bloquear' ? 'Bloquear' : 'Desbloquear'} a «${usuario.username}»?`
+        }
+        confirmLabel={
+          accion === 'baja' ? 'Dar de baja' : accion === 'bloquear' ? 'Bloquear' : 'Desbloquear'
+        }
+        color={accion === 'baja' ? 'red' : accion === 'bloquear' ? 'orange' : 'blue'}
+        onCancel={() => setAccion(null)}
+        onConfirm={() => {
+          if (!accionPendiente.current && accion) {
+            accionPendiente.current = (async () => {
+              const res =
+                accion === 'baja'
+                  ? await usuariosApi.remove(id)
+                  : await usuariosApi.changeState(
+                      id,
+                      accion === 'bloquear' ? 'bloqueado' : 'activo',
+                    );
+              setUsuario(res.data);
+              setAccion(null);
+              notifySuccess(accion === 'baja' ? 'Usuario dado de baja' : res.msg);
+            })().finally(() => {
+              accionPendiente.current = null;
+            });
+          }
+          return accionPendiente.current ?? Promise.resolve();
+        }}
+      />
     </Stack>
   );
 }
