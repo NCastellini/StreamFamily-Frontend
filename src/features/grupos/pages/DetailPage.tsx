@@ -1,15 +1,16 @@
 import { useEffect, useState } from 'react';
-import { Alert, Anchor, Button, Group, Loader, Paper, Stack, Text, Title } from '@mantine/core';
+import { Alert, Anchor, Button, Group, Loader, Stack, Text, Title } from '@mantine/core';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { useAuth } from '@/features/auth/useAuth';
 import { ConfirmDialog } from '@/shared/components';
+import { isApiError } from '@/shared/api/ApiError';
 import { useVolverAlListado } from '@/shared/hooks/useListadoOrigen';
-import { formatMoney } from '@/shared/utils/format';
 import { notifySuccess } from '@/shared/utils/notify';
 import { gruposApi } from '../api';
 import { GrupoForm } from '../components/GrupoForm';
+import { GastoMensual } from '../components/GastoMensual';
 import { Miembros } from '../components/Miembros';
-import type { Grupo, ResumenGrupo } from '../types';
+import type { Grupo } from '../types';
 
 export function GrupoDetailPage() {
   const { id } = useParams();
@@ -33,37 +34,32 @@ function Detalle({ id }: { id: number }) {
   const navigate = useNavigate();
   const volverA = useVolverAlListado('/grupos');
   const [grupo, setGrupo] = useState<Grupo | null>(null);
-  const [resumen, setResumen] = useState<ResumenGrupo | null>(null);
-  const [error, setError] = useState('');
+  const [error, setError] = useState<Error | null>(null);
   const [intento, setIntento] = useState(0);
   const [editando, setEditando] = useState(false);
   const [confirmarBaja, setConfirmarBaja] = useState(false);
   useEffect(() => {
     const controller = new AbortController();
-    Promise.all([
-      gruposApi.getById(id, controller.signal),
-      gruposApi.resumen(id, controller.signal),
-    ]).then(
-      ([detail, summary]) => {
-        if (!controller.signal.aborted) {
-          setGrupo(detail.data);
-          setResumen(summary.data);
-        }
+    gruposApi.getById(id, controller.signal).then(
+      ({ data }) => {
+        if (!controller.signal.aborted) setGrupo(data);
       },
       (cause: unknown) => {
         if (!controller.signal.aborted)
-          setError(cause instanceof Error ? cause.message : 'No se pudo cargar el grupo');
+          setError(cause instanceof Error ? cause : new Error('No se pudo cargar el grupo'));
       },
     );
     return () => controller.abort();
   }, [id, intento]);
+  if (isApiError(error) && error.status === 404)
+    return <Alert color="red">Grupo no encontrado</Alert>;
   if (error)
     return (
-      <Alert color="red" title={error}>
+      <Alert color="red" title={error.message}>
         <Button
           variant="light"
           onClick={() => {
-            setError('');
+            setError(null);
             setIntento((i) => i + 1);
           }}
         >
@@ -71,7 +67,7 @@ function Detalle({ id }: { id: number }) {
         </Button>
       </Alert>
     );
-  if (!grupo || !resumen || !user) return <Loader aria-label="Cargando grupo" />;
+  if (!grupo || !user) return <Loader aria-label="Cargando grupo" />;
   const administra = grupo.administradorId === user.id;
   return (
     <Stack>
@@ -101,17 +97,7 @@ function Detalle({ id }: { id: number }) {
           )}
         </>
       )}
-      <Paper withBorder p="md">
-        <Stack gap="xs">
-          <Title order={2} size="h3">
-            Gasto mensual
-          </Title>
-          {(['ARS', 'USD'] as const).map((moneda) => (
-            <Text key={moneda}>{formatMoney(resumen.subtotalMensual[moneda], moneda)}</Text>
-          ))}
-          <Text>Suscripciones activas: {resumen.suscripcionesActivas}</Text>
-        </Stack>
-      </Paper>
+      <GastoMensual grupoId={id} />
       {!editando && <Miembros grupo={grupo} userId={user.id} onChange={setGrupo} />}
       <ConfirmDialog
         opened={confirmarBaja}
