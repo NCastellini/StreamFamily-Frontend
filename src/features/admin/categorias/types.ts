@@ -7,3 +7,5 @@ export interface Categoria {
 }
 
 export type CategoriaListParams = ListParams;
+
+export type CategoriaInput = Pick<Categoria, 'nombre' | 'descripcion'>;
