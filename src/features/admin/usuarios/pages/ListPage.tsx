@@ -1,0 +1,95 @@
+import { useEffect } from 'react';
+import { Alert, Button, Select, Stack, Title } from '@mantine/core';
+import { DataTable, ListToolbar, PageSizeSelect, Pagination, SearchBar } from '@/shared/components';
+import { useApiList } from '@/shared/hooks/useApiList';
+import { useListParams } from '@/shared/hooks/useListParams';
+import { notifyError } from '@/shared/utils/notify';
+import { usuariosApi } from '../api';
+import { usuarioColumns } from '../columns';
+import type { EstadoUsuario, RolUsuario, UsuarioFilters } from '../types';
+
+export function UsuariosListPage() {
+  const { params, setPage, setLimit, setSearch, toggleSort, setFilter } =
+    useListParams<UsuarioFilters>();
+  const { data, meta, loading, error, reload } = useApiList(usuariosApi.list, params);
+
+  useEffect(() => {
+    if (error) notifyError(error);
+  }, [error]);
+
+  useEffect(() => {
+    if (!loading && !error && meta && (params.page ?? 1) > Math.max(1, meta.totalPages)) {
+      setPage(Math.max(1, meta.totalPages));
+    }
+  }, [loading, error, meta, params.page, setPage]);
+
+  return (
+    <Stack>
+      <Title order={1}>Usuarios</Title>
+      <ListToolbar
+        search={
+          <SearchBar
+            value={params.q ?? ''}
+            onChange={setSearch}
+            placeholder="Buscar por nombre, apellido o email"
+          />
+        }
+        filters={
+          <>
+            <Select
+              label="Rol"
+              size="xs"
+              clearable
+              data={[
+                { value: 'admin', label: 'Administrador' },
+                { value: 'cliente', label: 'Cliente' },
+              ]}
+              value={params.rol ?? null}
+              onChange={(value) => setFilter('rol', (value as RolUsuario | null) ?? undefined)}
+            />
+            <Select
+              label="Estado"
+              size="xs"
+              clearable
+              data={[
+                { value: 'activo', label: 'Activo' },
+                { value: 'bloqueado', label: 'Bloqueado' },
+                { value: 'inactivo', label: 'Inactivo' },
+              ]}
+              value={params.estado ?? null}
+              onChange={(value) =>
+                setFilter('estado', (value as EstadoUsuario | null) ?? undefined)
+              }
+            />
+            <PageSizeSelect value={params.limit ?? 10} onChange={setLimit} />
+          </>
+        }
+      />
+      {error ? (
+        <Alert color="red" title={error.msg}>
+          <Button variant="light" onClick={reload}>
+            Reintentar
+          </Button>
+        </Alert>
+      ) : (
+        <DataTable
+          columns={usuarioColumns}
+          data={data}
+          loading={loading}
+          sortBy={params.sortBy}
+          order={params.order}
+          onSort={toggleSort}
+          emptyMessage="No se encontraron usuarios"
+        />
+      )}
+      {!error && (
+        <Pagination
+          page={params.page ?? 1}
+          totalPages={meta?.totalPages ?? 0}
+          total={meta?.total}
+          onChange={setPage}
+        />
+      )}
+    </Stack>
+  );
+}
