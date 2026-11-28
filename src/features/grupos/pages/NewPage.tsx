@@ -1,4 +1,5 @@
 import { Stack, Title } from '@mantine/core';
+import { useLayoutEffect, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '@/features/auth/useAuth';
 import { notifySuccess } from '@/shared/utils/notify';
@@ -8,6 +9,14 @@ import { GrupoForm } from '../components/GrupoForm';
 export function NuevoGrupoPage() {
   const { user } = useAuth();
   const navigate = useNavigate();
+  const formularioActivo = useRef(false);
+  useLayoutEffect(() => {
+    formularioActivo.current = true;
+    return () => {
+      formularioActivo.current = false;
+    };
+  }, []);
+
   if (!user) return null;
   return (
     <Stack>
@@ -22,7 +31,7 @@ export function NuevoGrupoPage() {
             miembros: [user.id],
           });
           notifySuccess(msg);
-          navigate(`/grupos/${data.id}`, { replace: true });
+          if (formularioActivo.current) navigate(`/grupos/${data.id}`, { replace: true });
         }}
       />
     </Stack>
