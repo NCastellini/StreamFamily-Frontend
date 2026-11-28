@@ -12,7 +12,7 @@ import {
 import { useApiList } from '@/shared/hooks/useApiList';
 import { useOrigenListado } from '@/shared/hooks/useListadoOrigen';
 import { useListParams } from '@/shared/hooks/useListParams';
-import { gruposApi, listarParaExportar } from '../api';
+import { gruposApi } from '../api';
 import { grupoColumns } from '../columns';
 
 export function GruposListPage() {
@@ -41,7 +41,7 @@ export function GruposListPage() {
           <ExportButton
             entity="grupos"
             columns={grupoColumns}
-            fetchPage={() => listarParaExportar(params)}
+            fetchPage={(p) => gruposApi.list({ ...params, ...p })}
             disabled={loading || !!error || !data.length}
           />
         }

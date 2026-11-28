@@ -1,7 +1,8 @@
 # src/shared
 
 Piezas comunes para armar los listados. Componentes desde `@/shared/components`, hooks desde
-`@/shared/hooks/*` y avisos desde `@/shared/utils/notify`.
+`@/shared/hooks/*`, avisos desde `@/shared/utils/notify`, formato desde `@/shared/utils/format` y
+export desde `@/shared/utils/export`.
 
 ## Hooks
 
@@ -14,8 +15,8 @@ useApiList(fn, params) → { data, meta, loading, error, reload }
   `page=1`, `limit=10`, `sortBy=id`, `order=desc`. `limit` acepta 10, 20 o 50. Buscar, filtrar,
   ordenar o cambiar `limit` vuelve a la página 1.
 - `useApiList` pide de nuevo cuando cambian los params y descarta respuestas viejas. `fn` recibe
-  `(params, signal)`. Mientras recarga mantiene la data anterior. No notifica errores: avisalos vos
-  con un `useEffect` (ver ejemplo).
+  `(params, signal)`. Mientras recarga mantiene la data anterior. No notifica errores: mostralos con
+  `ErrorMessage` (ver ejemplo) o con `notifyError` desde un `useEffect`.
 
 ## Column\<T>
 
@@ -37,12 +38,32 @@ opcional y solo para la tabla. Para la columna de acciones: `exportable: false`.
 | `Pagination`     | `page, totalPages, onChange, total?`                                                           |
 | `ExportButton`   | `entity, columns, fetchPage, disabled?`                                                        |
 | `ConfirmDialog`  | `opened, message, onConfirm, onCancel, title?, confirmLabel?, cancelLabel?, color?, loading?`  |
+| `Loader`         | `label?`                                                                                       |
+| `EmptyState`     | `message, action?` (`action` es un nodo, por ejemplo un `<Button>`)                            |
+| `ErrorMessage`   | `msg, onRetry?` (`msg` es el `error.msg` del back; con `onRetry` muestra "Reintentar")         |
+| `PageHeader`     | `title, actions?`                                                                              |
 
 - Los botones, links y switches dentro de un `render` de `DataTable` **no** disparan `onRowClick`.
 - `ExportButton`: pasá `fetchPage={(p) => api.list({ ...params, ...p })}` para que respete búsqueda,
-  filtros y orden. Exporta hasta 100 registros a PDF o XLSX y avisa si no hay datos.
+  filtros y orden. **No pagines por tu cuenta**: el botón llama a `fetchPage` de a 100 registros
+  (`page=1, 2, …`) hasta completar `meta.total` y exporta todo a PDF o XLSX. Si no hay datos avisa;
+  si falla una página muestra el error y no descarga nada (nunca un archivo parcial). `fetchPage`
+  tiene que devolver `meta.total` y respetar `page` y `limit`. La generación de los archivos vive
+  en `@/shared/utils/export`; el componente solo maneja el menú y el estado de carga.
 - `ConfirmDialog`: **no captures el error en `onConfirm`**. Dejalo propagar: el diálogo lo notifica.
 - `notifyError(error, fallback?)` muestra el `msg` del back; `notifySuccess(message)` confirma.
+
+## Formato (`@/shared/utils/format`)
+
+```ts
+formatMoney(amount, 'ARS' | 'USD') → string   // es-AR, 2 decimales
+formatDate(value) → 'DD/MM/YYYY'              // '—' si no hay valor o es inválido
+formatDateTime(value) → 'DD/MM/YYYY HH:mm'
+```
+
+`formatMoney(1234.5, 'ARS')` da `$ 1.234,50` y `formatMoney(1234.5, 'USD')` da `US$ 1.234,50`.
+Usalos en `render` y en `value` de las columnas, para que la tabla y el export muestren lo mismo.
+No armes formatos propios en las features.
 
 ## Ejemplo de ListPage
 
@@ -53,8 +74,11 @@ import { useNavigate } from 'react-router-dom';
 import {
   ConfirmDialog,
   DataTable,
+  EmptyState,
+  ErrorMessage,
   ExportButton,
   ListToolbar,
+  PageHeader,
   PageSizeSelect,
   Pagination,
   SearchBar,
@@ -62,7 +86,7 @@ import {
 import type { Column } from '@/shared/components';
 import { useApiList } from '@/shared/hooks/useApiList';
 import { useListParams } from '@/shared/hooks/useListParams';
-import { notifyError, notifySuccess } from '@/shared/utils/notify';
+import { notifySuccess } from '@/shared/utils/notify';
 import { alertasApi } from './api';
 import { alertaColumns } from './columns';
 import type { Alerta, AlertaFilters } from './types';
@@ -73,10 +97,6 @@ export function AlertasListPage() {
     useListParams<AlertaFilters>();
   const { data, meta, loading, error, reload } = useApiList(alertasApi.list, params);
   const [aBorrar, setABorrar] = useState<Alerta | null>(null);
-
-  useEffect(() => {
-    if (error) notifyError(error);
-  }, [error]);
 
   // Después de borrar el último registro de la última página, ir a la anterior.
   useEffect(() => {
@@ -102,6 +122,7 @@ export function AlertasListPage() {
 
   return (
     <>
+      <PageHeader title="Alertas" />
       <ListToolbar
         search={<SearchBar value={params.q ?? ''} onChange={setSearch} />}
         filters={
@@ -122,18 +143,25 @@ export function AlertasListPage() {
             entity="alertas"
             columns={columns}
             fetchPage={(p) => alertasApi.list({ ...params, ...p })}
+            disabled={loading || !!error || !data.length}
           />
         }
       />
-      <DataTable
-        columns={columns}
-        data={data}
-        loading={loading}
-        sortBy={params.sortBy}
-        order={params.order}
-        onSort={toggleSort}
-        onRowClick={(a) => navigate(`/alertas/${a.id}`)}
-      />
+      {error ? (
+        <ErrorMessage msg={error.msg} onRetry={reload} />
+      ) : !loading && data.length === 0 ? (
+        <EmptyState message="No hay alertas para mostrar" />
+      ) : (
+        <DataTable
+          columns={columns}
+          data={data}
+          loading={loading}
+          sortBy={params.sortBy}
+          order={params.order}
+          onSort={toggleSort}
+          onRowClick={(a) => navigate(`/alertas/${a.id}`)}
+        />
+      )}
       <Pagination
         page={params.page ?? 1}
         totalPages={meta?.totalPages ?? 0}

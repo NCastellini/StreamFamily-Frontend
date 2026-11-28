@@ -17,14 +17,3 @@ export const gruposApi = {
   removeMember: (id: number, usuarioId: number) =>
     http.delete<Grupo>(`/grupos/${id}/miembros/${usuarioId}`),
 };
-
-export async function listarParaExportar(params: ListParams) {
-  const limit = 100;
-  const primera = await gruposApi.list({ ...params, page: 1, limit });
-  const data = [...primera.data];
-  for (let page = 2; page <= (primera.meta?.totalPages ?? 1); page++) {
-    const siguiente = await gruposApi.list({ ...params, page, limit });
-    data.push(...siguiente.data);
-  }
-  return { msg: primera.msg, code: primera.code, data };
-}
