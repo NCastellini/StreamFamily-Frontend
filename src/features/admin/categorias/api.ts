@@ -8,4 +8,5 @@ export const categoriasApi = {
     http.get<Categoria>(`/categorias/${id}`, undefined, { signal }),
   create: (input: CategoriaInput) => http.post<Categoria>('/categorias', input),
   update: (id: number, input: CategoriaInput) => http.put<Categoria>(`/categorias/${id}`, input),
+  remove: (id: number) => http.delete<Categoria>(`/categorias/${id}`),
 };
