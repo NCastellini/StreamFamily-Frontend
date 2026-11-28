@@ -3,13 +3,14 @@ import { PlaceholderPage } from '@/app/PlaceholderPage';
 import { CategoriaDetailPage } from './categorias/pages/DetailPage';
 import { CategoriasListPage } from './categorias/pages/ListPage';
 import { CategoriaNewPage } from './categorias/pages/NewPage';
+import { UsuariosListPage } from './usuarios/pages/ListPage';
 
 /**
  * Rutas de la feature admin (Román).
  */
 export const adminRoutes: RouteObject[] = [
   { path: 'admin/metricas', element: <PlaceholderPage title="Métricas" owner="Román" /> },
-  { path: 'admin/usuarios', element: <PlaceholderPage title="Usuarios" owner="Román" /> },
+  { path: 'admin/usuarios', element: <UsuariosListPage /> },
   { path: 'admin/categorias', element: <CategoriasListPage /> },
   { path: 'admin/categorias/nueva', element: <CategoriaNewPage /> },
   { path: 'admin/categorias/:id', element: <CategoriaDetailPage /> },
