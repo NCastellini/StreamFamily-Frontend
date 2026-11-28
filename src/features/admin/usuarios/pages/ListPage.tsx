@@ -1,7 +1,9 @@
 import { useEffect } from 'react';
-import { Alert, Button, Select, Stack, Title } from '@mantine/core';
+import { Alert, Button, Group, Select, Stack, Title } from '@mantine/core';
+import { Link } from 'react-router-dom';
 import { DataTable, ListToolbar, PageSizeSelect, Pagination, SearchBar } from '@/shared/components';
 import { useApiList } from '@/shared/hooks/useApiList';
+import { useOrigenListado } from '@/shared/hooks/useListadoOrigen';
 import { useListParams } from '@/shared/hooks/useListParams';
 import { notifyError } from '@/shared/utils/notify';
 import { usuariosApi } from '../api';
@@ -9,6 +11,7 @@ import { usuarioColumns } from '../columns';
 import type { EstadoUsuario, RolUsuario, UsuarioFilters } from '../types';
 
 export function UsuariosListPage() {
+  const origen = useOrigenListado();
   const { params, setPage, setLimit, setSearch, toggleSort, setFilter } =
     useListParams<UsuarioFilters>();
   const { data, meta, loading, error, reload } = useApiList(usuariosApi.list, params);
@@ -25,7 +28,12 @@ export function UsuariosListPage() {
 
   return (
     <Stack>
-      <Title order={1}>Usuarios</Title>
+      <Group justify="space-between">
+        <Title order={1}>Usuarios</Title>
+        <Button component={Link} to="/admin/usuarios/nueva" state={origen}>
+          Crear usuario
+        </Button>
+      </Group>
       <ListToolbar
         search={
           <SearchBar
