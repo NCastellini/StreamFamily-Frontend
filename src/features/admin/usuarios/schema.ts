@@ -1,6 +1,6 @@
 import { z } from 'zod';
 
-export const crearUsuarioSchema = z.object({
+export const usuarioPerfilSchema = z.object({
   nombre: z.string().trim().min(1, 'Ingresá un nombre'),
   apellido: z.string().trim().min(1, 'Ingresá un apellido'),
   email: z
@@ -15,6 +15,10 @@ export const crearUsuarioSchema = z.object({
       /^[a-z0-9._-]{3,50}$/,
       'Usá entre 3 y 50 letras, números, puntos, guiones o guiones bajos',
     ),
+  rol: z.enum(['admin', 'cliente']),
+});
+
+export const crearUsuarioSchema = usuarioPerfilSchema.extend({
   password: z
     .string()
     .refine(
@@ -25,5 +29,4 @@ export const crearUsuarioSchema = z.object({
       (value) => new TextEncoder().encode(value).length <= 72,
       'La contraseña supera el máximo de 72 bytes',
     ),
-  rol: z.enum(['admin', 'cliente']),
 });
