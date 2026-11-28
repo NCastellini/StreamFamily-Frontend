@@ -1,0 +1,68 @@
+import { useEffect } from 'react';
+import { Alert, Button, Stack, Title } from '@mantine/core';
+import { DataTable, ListToolbar, PageSizeSelect, Pagination, SearchBar } from '@/shared/components';
+import { useApiList } from '@/shared/hooks/useApiList';
+import { useListParams } from '@/shared/hooks/useListParams';
+import { notifyError } from '@/shared/utils/notify';
+import { categoriasApi } from '../api';
+import { categoriaColumns } from '../columns';
+
+export function CategoriasListPage() {
+  const { params, setPage, setLimit, setSearch, toggleSort } = useListParams();
+  const { data, meta, loading, error, reload } = useApiList(categoriasApi.list, params);
+
+  useEffect(() => {
+    if (error) notifyError(error);
+  }, [error]);
+
+  useEffect(() => {
+    if (!loading && !error && meta && (params.page ?? 1) > Math.max(1, meta.totalPages)) {
+      setPage(Math.max(1, meta.totalPages));
+    }
+  }, [loading, error, meta, params.page, setPage]);
+
+  return (
+    <Stack>
+      <Title order={1}>Categorías</Title>
+      <ListToolbar
+        search={
+          <SearchBar
+            value={params.q ?? ''}
+            onChange={setSearch}
+            placeholder="Buscar por nombre o descripción"
+          />
+        }
+        filters={<PageSizeSelect value={params.limit ?? 10} onChange={setLimit} />}
+      />
+      {error ? (
+        <Alert color="red" title={error.msg}>
+          <Button variant="light" onClick={reload}>
+            Reintentar
+          </Button>
+        </Alert>
+      ) : (
+        <DataTable
+          columns={categoriaColumns}
+          data={data}
+          loading={loading}
+          sortBy={params.sortBy}
+          order={params.order}
+          onSort={toggleSort}
+          emptyMessage={
+            params.q
+              ? 'No se encontraron categorías para esa búsqueda'
+              : 'No hay categorías para mostrar'
+          }
+        />
+      )}
+      {!error && (
+        <Pagination
+          page={params.page ?? 1}
+          totalPages={meta?.totalPages ?? 0}
+          total={meta?.total}
+          onChange={setPage}
+        />
+      )}
+    </Stack>
+  );
+}
