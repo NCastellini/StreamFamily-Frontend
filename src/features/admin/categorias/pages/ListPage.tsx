@@ -1,7 +1,14 @@
 import { useEffect } from 'react';
 import { Alert, Button, Group, Stack, Title } from '@mantine/core';
 import { Link, useNavigate } from 'react-router-dom';
-import { DataTable, ListToolbar, PageSizeSelect, Pagination, SearchBar } from '@/shared/components';
+import {
+  DataTable,
+  ExportButton,
+  ListToolbar,
+  PageSizeSelect,
+  Pagination,
+  SearchBar,
+} from '@/shared/components';
 import { useApiList } from '@/shared/hooks/useApiList';
 import { useOrigenListado } from '@/shared/hooks/useListadoOrigen';
 import { useListParams } from '@/shared/hooks/useListParams';
@@ -42,6 +49,14 @@ export function CategoriasListPage() {
           />
         }
         filters={<PageSizeSelect value={params.limit ?? 10} onChange={setLimit} />}
+        actions={
+          <ExportButton
+            entity="categorias"
+            columns={categoriaColumns}
+            fetchPage={(page) => categoriasApi.list({ ...params, ...page })}
+            disabled={loading || !!error || !data.length}
+          />
+        }
       />
       {error ? (
         <Alert color="red" title={error.msg}>
