@@ -20,3 +20,10 @@ export type UsuarioFilters = {
 };
 
 export type UsuarioListParams = ListParams<UsuarioFilters>;
+
+export type CrearUsuarioInput = Pick<
+  Usuario,
+  'nombre' | 'apellido' | 'email' | 'username' | 'rol'
+> & {
+  password: string;
+};
