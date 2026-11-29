@@ -1,11 +1,11 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Button, Group, Paper, Stack, Text, TextInput, Title } from '@mantine/core';
 import { useNavigate } from 'react-router-dom';
 import { ConfirmDialog } from '@/shared/components';
-import { notifyError, notifySuccess } from '@/shared/utils/notify';
+import { notifySuccess } from '@/shared/utils/notify';
 import { gruposApi } from '../api';
 import { usuarioIdSchema } from '../schema';
-import type { Grupo } from '../types';
+import type { CandidatoMiembro, Grupo } from '../types';
 
 export function Miembros({
   grupo,
@@ -19,26 +19,37 @@ export function Miembros({
   const navigate = useNavigate();
   const [id, setId] = useState('');
   const [error, setError] = useState('');
-  const [agregando, setAgregando] = useState(false);
+  const [consultando, setConsultando] = useState(false);
+  const [candidato, setCandidato] = useState<CandidatoMiembro | null>(null);
   const [quitar, setQuitar] = useState<number | null>(null);
+  const consultaPendiente = useRef<AbortController | null>(null);
   const administra = grupo.administradorId === userId;
   const salir = quitar === userId;
-  async function agregar() {
+  const preparandoAlta = consultando || candidato !== null;
+
+  useEffect(() => () => consultaPendiente.current?.abort(), []);
+
+  async function consultarCandidato() {
+    if (consultaPendiente.current || candidato) return;
     const parsed = usuarioIdSchema.safeParse(id);
     if (!parsed.success) {
       setError(parsed.error.issues[0].message);
       return;
     }
-    setAgregando(true);
+    const controller = new AbortController();
+    consultaPendiente.current = controller;
+    setError('');
+    setConsultando(true);
     try {
-      const res = await gruposApi.addMember(grupo.id, parsed.data);
-      onChange(res.data);
-      setId('');
-      notifySuccess(res.msg);
+      const { data } = await gruposApi.candidatoMiembro(grupo.id, parsed.data, controller.signal);
+      if (!controller.signal.aborted) setCandidato(data);
     } catch (e) {
-      notifyError(e);
+      if (!controller.signal.aborted) {
+        setError(e instanceof Error ? e.message : 'No se pudo consultar el ID. Reintentá.');
+      }
     } finally {
-      setAgregando(false);
+      consultaPendiente.current = null;
+      if (!controller.signal.aborted) setConsultando(false);
     }
   }
   return (
@@ -59,7 +70,7 @@ export function Miembros({
                 variant="subtle"
                 color="red"
                 aria-label={`Quitar al usuario ${miembro}`}
-                disabled={agregando}
+                disabled={preparandoAlta}
                 onClick={() => setQuitar(miembro)}
               >
                 Quitar
@@ -71,7 +82,7 @@ export function Miembros({
           <form
             onSubmit={(e) => {
               e.preventDefault();
-              if (!agregando) void agregar();
+              void consultarCandidato();
             }}
           >
             <Group align="flex-end">
@@ -80,12 +91,13 @@ export function Miembros({
                 inputMode="numeric"
                 value={id}
                 error={error}
+                disabled={preparandoAlta}
                 onChange={(e) => {
                   setId(e.currentTarget.value);
                   setError('');
                 }}
               />
-              <Button type="submit" loading={agregando}>
+              <Button type="submit" loading={consultando} disabled={candidato !== null}>
                 Agregar miembro
               </Button>
             </Group>
@@ -95,6 +107,26 @@ export function Miembros({
             Salir del grupo
           </Button>
         )}
+        <ConfirmDialog
+          opened={candidato !== null}
+          title="Confirmar alta de miembro"
+          confirmLabel="Confirmar"
+          color="blue"
+          message={
+            candidato
+              ? `¿Querés agregar a ${candidato.nombre} ${candidato.apellido} (ID ${candidato.id}) al grupo?`
+              : ''
+          }
+          onCancel={() => setCandidato(null)}
+          onConfirm={async () => {
+            if (!candidato) return;
+            const res = await gruposApi.addMember(grupo.id, candidato.id);
+            onChange(res.data);
+            setCandidato(null);
+            setId('');
+            notifySuccess(res.msg);
+          }}
+        />
         <ConfirmDialog
           opened={quitar !== null}
           title={salir ? 'Salir del grupo' : 'Quitar miembro'}
