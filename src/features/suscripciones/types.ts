@@ -22,6 +22,7 @@ export interface Suscripcion {
 export type SuscripcionInput = Omit<Suscripcion, 'id' | 'creadaEn' | 'estado'>;
 
 export type SuscripcionFilters = {
+  grupoId?: string;
   estado?: string;
   moneda?: string;
   frecuencia?: string;
