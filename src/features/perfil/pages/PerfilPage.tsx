@@ -76,6 +76,7 @@ function DetallePerfil() {
         <>
           <Paper withBorder p="md">
             <Stack gap="xs">
+              <Text>ID de usuario: {perfil.id}</Text>
               <Text>Nombre: {perfil.nombre}</Text>
               <Text>Apellido: {perfil.apellido}</Text>
               <Text>Email: {perfil.email}</Text>
