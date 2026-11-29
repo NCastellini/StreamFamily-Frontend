@@ -1,6 +1,7 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
-import { Alert, Button, Loader, Paper, Stack, Text, Title } from '@mantine/core';
+import { Alert, Button, Group, Loader, Paper, Stack, Text, Title } from '@mantine/core';
 import { useAuth } from '@/features/auth/useAuth';
+import { ConfirmDialog } from '@/shared/components';
 import { notifySuccess } from '@/shared/utils/notify';
 import { perfilApi } from '../api';
 import { PerfilForm } from '../components/PerfilForm';
@@ -16,7 +17,9 @@ function DetallePerfil() {
   const [error, setError] = useState('');
   const [intento, setIntento] = useState(0);
   const [editando, setEditando] = useState(false);
+  const [confirmarSimulacion, setConfirmarSimulacion] = useState(false);
   const activo = useRef(false);
+  const simulacionPendiente = useRef<Promise<void> | null>(null);
 
   useLayoutEffect(() => {
     activo.current = true;
@@ -81,7 +84,39 @@ function DetallePerfil() {
               <Text>Moneda de referencia: {perfil.monedaReferencia}</Text>
             </Stack>
           </Paper>
-          <Button onClick={() => setEditando(true)}>Editar perfil</Button>
+          <Group>
+            <Button onClick={() => setEditando(true)}>Editar perfil</Button>
+            <Button variant="light" onClick={() => setConfirmarSimulacion(true)}>
+              Simular cambio de contraseña
+            </Button>
+          </Group>
+          <Text size="sm" c="dimmed">
+            Esta acción es una simulación: no cambia tu contraseña ni envía un correo.
+          </Text>
+          <ConfirmDialog
+            opened={confirmarSimulacion}
+            title="Simular cambio de contraseña"
+            message="Esta acción es solo una simulación. Tu contraseña no se modificará ni se enviará un correo."
+            confirmLabel="Realizar simulación"
+            color="blue"
+            onCancel={() => setConfirmarSimulacion(false)}
+            onConfirm={() => {
+              if (!simulacionPendiente.current) {
+                simulacionPendiente.current = perfilApi
+                  .simularCambioPassword()
+                  .then(({ msg }) => {
+                    if (activo.current) {
+                      setConfirmarSimulacion(false);
+                      notifySuccess(msg);
+                    }
+                  })
+                  .finally(() => {
+                    simulacionPendiente.current = null;
+                  });
+              }
+              return simulacionPendiente.current;
+            }}
+          />
         </>
       )}
     </Stack>
