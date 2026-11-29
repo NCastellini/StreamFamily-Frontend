@@ -77,6 +77,17 @@ El menú lateral muestra solo las secciones del rol de la sesión: el cliente ve
 | Router, layout y errores | `src/app`, `src/layout`                                        | —       | Nicolás     |
 | Componentes compartidos  | `src/shared`                                                   | —       | Alejo       |
 
+## Pruebas manuales de Auth, Grupos y acceso por rol
+
+Usá las cuentas de prueba anteriores en sesiones separadas. Para comparar las respuestas de red, importá `docs/streamfamily.postman_collection.json` desde el [repositorio del backend](https://github.com/NCastellini/StreamFamily-Backend) y apuntá ambas herramientas a la misma API. Usá una instancia local para las pruebas que modifican datos. En Render, repetí los casos de lectura con el dominio publicado.
+
+- [ ] **Auth (Negrete), login y sesión.** Sin sesión, abrir `/grupos/1` y verificar que redirige a `/login`. Iniciar sesión como cliente y como admin. Deben aterrizar en `/dashboard` y `/admin/metricas`, respectivamente. Recargar conserva la sesión y cerrarla vuelve al login. Comparar con los dos logins y los requests `/auth/me` de Postman.
+- [ ] **Auth (Negrete), validación.** Una contraseña incorrecta y la cuenta bloqueada muestran el error de credenciales y no crean sesión. Probar también `/registro` y `/recuperar` con datos válidos. Ambos flujos son simulados.
+- [ ] **Grupos (Negrete), listado.** Como cliente, crear más de diez grupos locales con un prefijo común. Buscar el prefijo, elegir 10 por página, ordenar por nombre y avanzar a la segunda página. En Red, comprobar `page=2`, `limit=10`, `sortBy=nombre`, `order` y `q`, y comparar filas y `meta` con el listado de Grupos de Postman usando el token cliente. Repetir con el orden inverso y otro límite permitido. Abrir un detalle y volver para verificar que se conservan los parámetros.
+- [ ] **Grupos (Negrete), alta y detalle.** Crear un grupo, editar el nombre, intentar agregar un ID inexistente y comprobar que la lista de miembros se mantiene. Agregar y quitar un miembro válido. Si se transfiere la administración a un miembro activo, la cuenta anterior debe perder los permisos de edición. Eliminar el grupo temporal sin suscripciones.
+- [ ] **Grupos (Negrete), gasto mensual.** Abrir el grupo propio `/grupos/1` como Martín y comparar el total por moneda y la cantidad de suscripciones activas con el request de resumen. El enlace «Ver suscripciones activas» debe abrir Suscripciones con `grupoId=1` y `estado=activa`, conservar ambos filtros al recargar y volver al grupo con Atrás.
+- [ ] **Control de acceso (Negrete).** Como cliente, abrir `/admin/metricas` por URL y verificar que vuelve al Dashboard. Probar `/grupos/2` con los datos iniciales y comprobar el `404` del detalle y del resumen en Postman. Como admin, probar directamente `/grupos/1`, `/suscripciones/1`, `/pagos/1` y `/alertas/1` y comprobar que redirigen a `/admin/metricas`.
+
 ## Estructura
 
 ```
