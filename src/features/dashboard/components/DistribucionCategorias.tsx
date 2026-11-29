@@ -1,14 +1,12 @@
 import { DonutChart } from '@mantine/charts';
 import '@mantine/charts/styles.css';
 import { Group, Paper, Stack, Text, Title } from '@mantine/core';
-import type { Moneda } from '@/features/suscripciones/types';
 import { EmptyState } from '@/shared/components';
 import { formatMoney } from '@/shared/utils/format';
 import type { GastoCategoria } from '../types';
 
 type DistribucionCategoriasProps = {
   items: GastoCategoria[];
-  moneda: Moneda;
 };
 
 const formatPorcentaje = (n: number) =>
@@ -28,7 +26,9 @@ const COLORES = [
 ];
 
 /** Gasto por categoría: gráfico de torta con la lista al lado (el gráfico solo no es accesible). */
-export function DistribucionCategorias({ items, moneda }: DistribucionCategoriasProps) {
+export function DistribucionCategorias({ items }: DistribucionCategoriasProps) {
+  // Todos los ítems vienen en la misma moneda (la de referencia del usuario).
+  const moneda = items[0]?.moneda ?? 'ARS';
   const datos = items
     .filter((i) => i.gastoMensual > 0)
     .map((i, indice) => ({

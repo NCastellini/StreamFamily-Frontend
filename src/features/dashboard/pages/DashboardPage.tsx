@@ -65,10 +65,7 @@ export function DashboardPage() {
             />
           </SimpleGrid>
           <SimpleGrid cols={{ base: 1, md: 2 }}>
-            <DistribucionCategorias
-              items={datos.categorias}
-              moneda={datos.resumen.monedaReferencia}
-            />
+            <DistribucionCategorias items={datos.categorias} />
             <SubtotalNucleos />
           </SimpleGrid>
         </>

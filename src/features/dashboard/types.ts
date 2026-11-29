@@ -13,6 +13,7 @@ export interface Resumen {
 export interface GastoCategoria {
   categoriaId: number;
   categoria: string;
+  moneda: Moneda;
   gastoMensual: number;
   porcentaje: number;
 }
