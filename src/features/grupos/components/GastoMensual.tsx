@@ -1,5 +1,6 @@
-import { Paper, Stack, Text, Title } from '@mantine/core';
+import { Anchor, Paper, Stack, Text, Title } from '@mantine/core';
 import { useEffect, useState } from 'react';
+import { Link } from 'react-router-dom';
 import { ErrorMessage, Loader } from '@/shared/components';
 import { formatMoney } from '@/shared/utils/format';
 import { gruposApi } from '../api';
@@ -46,6 +47,9 @@ export function GastoMensual({ grupoId }: { grupoId: number }) {
             <Text>Suscripciones activas: {resumen.suscripcionesActivas}</Text>
           </>
         )}
+        <Anchor component={Link} to={`/suscripciones?grupoId=${grupoId}&estado=activa`}>
+          Ver suscripciones activas
+        </Anchor>
       </Stack>
     </Paper>
   );
