@@ -6,6 +6,12 @@ export interface Grupo {
   creadoEn: string;
 }
 export type GrupoInput = Pick<Grupo, 'nombre' | 'administradorId' | 'miembros'>;
+export interface CandidatoMiembro {
+  id: number;
+  nombre: string;
+  apellido: string;
+}
+
 export interface ResumenGrupo {
   grupoId: number;
   nombre: string;
