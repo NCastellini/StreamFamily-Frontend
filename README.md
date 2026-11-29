@@ -1,3 +1,104 @@
 # StreamFamily-Frontend
 
 Interfaz web de StreamFamily, gestor de suscripciones a streaming para organizar gastos individuales y familiares.
+
+Consume la API de [StreamFamily-Backend](https://github.com/NCastellini/StreamFamily-Backend), que tiene que estar corriendo para usar la app.
+
+## Stack
+
+- [React 19](https://react.dev) + TypeScript, con [Vite](https://vite.dev)
+- [Mantine 9](https://mantine.dev): componentes, formularios, fechas y notificaciones
+- [React Router 7](https://reactrouter.com): rutas y protección por rol
+- [Zod 4](https://zod.dev): validación de formularios
+- Day.js (fechas), Recharts (gráficos), jsPDF y SheetJS (exportar a PDF y Excel)
+
+## Requisitos
+
+- Node.js **22.12 o superior**
+- El back levantado (por defecto en `http://localhost:3000`)
+
+## Instalación y ejecución
+
+```bash
+git clone https://github.com/NCastellini/StreamFamily-Frontend.git
+cd StreamFamily-Frontend
+git checkout dev
+npm install
+cp sample.env .env          # en Windows (PowerShell): Copy-Item sample.env .env
+npm run dev
+```
+
+La app queda en `http://localhost:5173`. Para que el back acepte las peticiones, su `CORS_ORIGIN` tiene que incluir esa URL (es el valor por defecto del back).
+
+## Variables de entorno
+
+| Variable       | Ejemplo                        | Descripción                                                    |
+| -------------- | ------------------------------ | -------------------------------------------------------------- |
+| `VITE_API_URL` | `http://localhost:3000/api/v1` | URL base de la API, sin barra final. Mismo puerto que el back. |
+
+El `.env` no se sube al repo; `sample.env` es la plantilla.
+
+## Scripts
+
+| Comando                | Qué hace                                          |
+| ---------------------- | ------------------------------------------------- |
+| `npm run dev`          | Servidor de desarrollo con recarga automática     |
+| `npm run build`        | Chequeo de tipos y build de producción en `dist/` |
+| `npm run preview`      | Sirve el build de `dist/` para probarlo           |
+| `npm run lint`         | ESLint                                            |
+| `npm run format`       | Formatea el código con Prettier                   |
+| `npm run format:check` | Verifica el formato sin modificar archivos        |
+
+## Usuarios de prueba
+
+Son los del back (datos simulados en memoria: se reinician al reiniciar el back).
+
+| Usuario           | Contraseña        | Rol     | Para probar                         |
+| ----------------- | ----------------- | ------- | ----------------------------------- |
+| `lucia.fernandez` | `AdminDemo123!`   | admin   | Sección de administración           |
+| `martin.gomez`    | `ClienteDemo123!` | cliente | Uso normal                          |
+| `diego.lopez`     | `ClienteDemo123!` | cliente | Cuenta bloqueada (rechaza el login) |
+
+## Módulos y rutas
+
+El menú lateral muestra solo las secciones del rol de la sesión: el cliente ve todo menos administración, y el admin ve administración y perfil. El back valida los permisos por su cuenta.
+
+| Módulo                   | Rutas                                                          | Rol     | Responsable |
+| ------------------------ | -------------------------------------------------------------- | ------- | ----------- |
+| Autenticación            | `/login`, `/registro`, `/recuperar`                            | público | Nazareno    |
+| Inicio (dashboard)       | `/dashboard`                                                   | cliente | Julián      |
+| Suscripciones            | `/suscripciones`, `/suscripciones/nueva`, `/suscripciones/:id` | cliente | Nicolás     |
+| Medios de pago           | `/suscripciones/medios-pago`                                   | cliente | Nicolás     |
+| Grupos familiares        | `/grupos`, `/grupos/nueva`, `/grupos/:id`                      | cliente | Nazareno    |
+| Historial de pagos       | `/pagos`                                                       | cliente | Julián      |
+| Alertas                  | `/alertas`                                                     | cliente | Alejo       |
+| Administración           | `/admin/metricas`, `/admin/usuarios`, `/admin/categorias`      | admin   | Román       |
+| Perfil                   | `/perfil`                                                      | ambos   | Román       |
+| Router, layout y errores | `src/app`, `src/layout`                                        | —       | Nicolás     |
+| Componentes compartidos  | `src/shared`                                                   | —       | Alejo       |
+
+## Estructura
+
+```
+src/
+├── app/         # Router, providers, página 404 y página de error general
+├── layout/      # Header, menú lateral, footer y configuración del menú (navigation.ts)
+├── features/    # Un módulo por sección: páginas, componentes, api, tipos y routes.tsx
+└── shared/      # Cliente HTTP, componentes de listado, hooks y utilidades comunes
+```
+
+- Cada módulo registra sus rutas en `src/features/<modulo>/routes.tsx`; no hace falta tocar el router general.
+- Los listados usan las piezas de `src/shared` (tabla, búsqueda, filtros, paginación y exportar). Cómo usarlas: [`src/shared/README.md`](src/shared/README.md).
+- La búsqueda, los filtros, el orden y la página de cada listado viven en la URL: se pueden compartir y se conservan al volver desde un detalle.
+- Ante un error inesperado se muestra la página "Algo salió mal" en lugar de una pantalla en blanco.
+
+## Flujo de trabajo
+
+- Ramas: `feat/<apellido>-<modulo>`, `fix/...` o `chore/...`, siempre desde `dev`.
+- Commits: [Conventional Commits](https://www.conventionalcommits.org/es/) en español (`feat(suscripciones): ...`).
+- Pull requests siempre a `dev`, con su issue asociado. `dev` pasa a `main` solo para las entregas.
+- En cada PR, el CI (GitHub Actions) corre `npm ci`, `lint`, `format:check` y `build`; tiene que estar en verde para mergear.
+
+## Deploy
+
+Pendiente: se publicará en Render como sitio estático (build `npm ci && npm run build`, carpeta `dist`).
