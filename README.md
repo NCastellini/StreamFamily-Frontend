@@ -4,6 +4,19 @@ Interfaz web de StreamFamily, gestor de suscripciones a streaming para organizar
 
 Consume la API de [StreamFamily-Backend](https://github.com/NCastellini/StreamFamily-Backend), que tiene que estar corriendo para usar la app.
 
+## URLs y recursos
+
+| Recurso            | Enlace                                              |
+| ------------------ | --------------------------------------------------- |
+| App publicada      | https://streamfamily-frontend.onrender.com          |
+| API publicada      | https://streamfamily-backend.onrender.com/api/v1    |
+| Repositorio back   | https://github.com/NCastellini/StreamFamily-Backend |
+| Tablero de tickets | https://github.com/users/NCastellini/projects/3     |
+
+La colección de Postman y el diagrama entidad-relación están en la carpeta `docs/` del [repositorio del backend](https://github.com/NCastellini/StreamFamily-Backend/tree/main/docs).
+
+> El back está en el plan gratuito de Render: si no recibe peticiones durante un rato se suspende, y la primera carga de datos puede tardar unos 50 segundos.
+
 ## Stack
 
 - [React 19](https://react.dev) + TypeScript, con [Vite](https://vite.dev)
@@ -77,7 +90,7 @@ El menú lateral muestra solo las secciones del rol de la sesión: el cliente ve
 | Router, layout y errores | `src/app`, `src/layout`                                        | —       | Nicolás     |
 | Componentes compartidos  | `src/shared`                                                   | —       | Alejo       |
 
-## Pruebas manuales de Auth, Grupos y acceso por rol
+## Pruebas manuales
 
 Usá las cuentas de prueba anteriores en sesiones separadas. Para comparar las respuestas de red, importá `docs/streamfamily.postman_collection.json` desde el [repositorio del backend](https://github.com/NCastellini/StreamFamily-Backend) y apuntá ambas herramientas a la misma API. Usá una instancia local para las pruebas que modifican datos. En Render, repetí los casos de lectura con el dominio publicado.
 
@@ -87,6 +100,10 @@ Usá las cuentas de prueba anteriores en sesiones separadas. Para comparar las r
 - [ ] **Grupos (Negrete), alta y detalle.** Crear un grupo, editar el nombre, intentar agregar un ID inexistente y comprobar que la lista de miembros se mantiene. Agregar y quitar un miembro válido. Si se transfiere la administración a un miembro activo, la cuenta anterior debe perder los permisos de edición. Eliminar el grupo temporal sin suscripciones.
 - [ ] **Grupos (Negrete), gasto mensual.** Abrir el grupo propio `/grupos/1` como Martín y comparar el total por moneda y la cantidad de suscripciones activas con el request de resumen. El enlace «Ver suscripciones activas» debe abrir Suscripciones con `grupoId=1` y `estado=activa`, conservar ambos filtros al recargar y volver al grupo con Atrás.
 - [ ] **Control de acceso (Negrete).** Como cliente, abrir `/admin/metricas` por URL y verificar que vuelve al Dashboard. Probar `/grupos/2` con los datos iniciales y comprobar el `404` del detalle y del resumen en Postman. Como admin, probar directamente `/grupos/1`, `/suscripciones/1`, `/pagos/1` y `/alertas/1` y comprobar que redirigen a `/admin/metricas`.
+- [ ] **Suscripciones (Castellini), listado.** Como Martín, abrir `/suscripciones`. Buscar `netflix`, filtrar por estado _Activa_ y moneda _ARS_, elegir 20 por página y ordenar por costo. En Red, comprobar `q`, `estado`, `moneda`, `limit`, `sortBy` y `order`, y comparar filas y `meta` con «Listar suscripciones» de Postman usando el token cliente. Exportar en PDF y XLSX. Abrir un detalle y volver para verificar que se conservan los filtros.
+- [ ] **Suscripciones (Castellini), alta y detalle.** Crear una suscripción, cambiarle el estado a _Pausada_, editar el costo y eliminarla. Intentar borrar `/suscripciones/1`: como tiene pagos, debe mostrar «Cancelala en lugar de eliminarla», igual que el `409` de Postman.
+- [ ] **Suscripciones (Castellini), acceso.** Como Martín, `/suscripciones/18` (de otro miembro del grupo) se ve en solo lectura y `/suscripciones/2` (ajena) muestra «Suscripción no encontrada», igual que el `404` de Postman.
+- [ ] **Medios de pago (Castellini).** En `/suscripciones/medios-pago`, crear, editar y eliminar un medio de pago. Intentar eliminar uno en uso: debe rechazarse, igual que «Eliminar medio de pago en uso (409)» de Postman.
 
 ## Estructura
 
@@ -112,4 +129,9 @@ src/
 
 ## Deploy
 
-Pendiente: se publicará en Render como sitio estático (build `npm ci && npm run build`, carpeta `dist`).
+Render (Static Site) desde la rama `main`, con auto-deploy en cada commit: https://streamfamily-frontend.onrender.com
+
+- **Build:** `npm ci && npm run build`
+- **Publish directory:** `dist`
+- **Variables:** `VITE_API_URL=https://streamfamily-backend.onrender.com/api/v1` y `NODE_VERSION=22.12.0`
+- **Rewrite:** `/*` → `/index.html`, para que las rutas de la app funcionen al recargar.
