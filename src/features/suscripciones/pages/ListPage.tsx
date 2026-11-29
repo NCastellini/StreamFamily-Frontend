@@ -25,7 +25,7 @@ export function SuscripcionesListPage() {
   const { params, setPage, setLimit, toggleSort, setSearch, setFilter } =
     useListParams<SuscripcionFilters>();
   const { data, meta, loading, error } = useApiList(suscripcionesApi.list, params);
-  const { categorias } = useOpciones();
+  const { categorias, grupos } = useOpciones();
   const columns = useMemo(() => suscripcionColumns(categorias), [categorias]);
 
   useEffect(() => {
@@ -57,6 +57,14 @@ export function SuscripcionesListPage() {
         }
         filters={
           <>
+            <Select
+              label="Grupo"
+              size="xs"
+              clearable
+              data={grupos.map((grupo) => ({ value: String(grupo.id), label: grupo.nombre }))}
+              value={params.grupoId ?? null}
+              onChange={(v) => setFilter('grupoId', v ?? undefined)}
+            />
             <Select
               label="Estado"
               size="xs"
