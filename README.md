@@ -77,6 +77,14 @@ El menú lateral muestra solo las secciones del rol de la sesión: el cliente ve
 | Router, layout y errores | `src/app`, `src/layout`                                        | —       | Nicolás     |
 | Componentes compartidos  | `src/shared`                                                   | —       | Alejo       |
 
+## Pruebas manuales de Auth, Grupos y acceso por rol
+
+Usá las cuentas de prueba anteriores en sesiones separadas. Para comparar las respuestas de red, importá `docs/streamfamily.postman_collection.json` desde el [repositorio del backend](https://github.com/NCastellini/StreamFamily-Backend) y apuntá ambas herramientas a la misma API. Usá una instancia local para las pruebas que modifican datos. En Render, repetí los casos de lectura con el dominio publicado.
+
+- [ ] **Auth (Negrete), login y sesión.** Sin sesión, abrir `/grupos/1` y verificar que redirige a `/login`. Iniciar sesión como cliente y como admin. Deben aterrizar en `/dashboard` y `/admin/metricas`, respectivamente. Recargar conserva la sesión y cerrarla vuelve al login. Comparar con los dos logins y los requests `/auth/me` de Postman.
+- [ ] **Auth (Negrete), validación.** Una contraseña incorrecta y la cuenta bloqueada muestran el error de credenciales y no crean sesión. Probar también `/registro` y `/recuperar` con datos válidos. Ambos flujos son simulados.
+- [ ] **Control de acceso (Negrete).** Como cliente, abrir `/admin/metricas` por URL y verificar que vuelve al Dashboard. Probar `/grupos/2` con los datos iniciales y comprobar el `404` del detalle y del resumen en Postman. Como admin, probar directamente `/grupos/1`, `/suscripciones/1`, `/pagos/1` y `/alertas/1` y comprobar que redirigen a `/admin/metricas`.
+
 ## Estructura
 
 ```
