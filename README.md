@@ -35,7 +35,6 @@ La colección de Postman y el diagrama entidad-relación están en la carpeta `d
 ```bash
 git clone https://github.com/NCastellini/StreamFamily-Frontend.git
 cd StreamFamily-Frontend
-git checkout dev
 npm install
 cp sample.env .env          # en Windows (PowerShell): Copy-Item sample.env .env
 npm run dev
