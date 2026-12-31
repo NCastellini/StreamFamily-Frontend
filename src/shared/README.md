@@ -36,7 +36,7 @@ opcional y solo para la tabla. Para la columna de acciones: `exportable: false`.
 | ---------------- | ---------------------------------------------------------------------------------------------- |
 | `DataTable`      | `columns, data, loading, sortBy, order, onSort, onRowClick, rowKey?, emptyMessage?, minWidth?` |
 | `ListToolbar`    | `search, filters, actions` (slots)                                                             |
-| `SearchBar`      | `value, onChange, placeholder?, debounceMs?` (400 ms)                                          |
+| `SearchBar`      | `value, onChange, placeholder?, debounceMs?` (300 ms)                                          |
 | `PageSizeSelect` | `value, onChange, options?`                                                                    |
 | `Pagination`     | `page, totalPages, onChange, total?`                                                           |
 | `ExportButton`   | `entity, columns, fetchPage, disabled?`                                                        |
