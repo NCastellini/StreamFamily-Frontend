@@ -14,7 +14,7 @@ export function SearchBar({
   value,
   onChange,
   placeholder = 'Buscar…',
-  debounceMs = 400,
+  debounceMs = 300,
 }: SearchBarProps) {
   const [texto, setTexto] = useState(value);
   const [valorPrevio, setValorPrevio] = useState(value);
